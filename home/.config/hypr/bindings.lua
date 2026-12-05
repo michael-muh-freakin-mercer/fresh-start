@@ -26,6 +26,10 @@ o.bind("SUPER + SHIFT + P", "Power overlay", "omarchy-shell shell toggle michael
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
+-- Debloat 2026-12-05: these apps were uninstalled.
+hl.unbind("SUPER + SHIFT + O")       -- Obsidian
+hl.unbind("SUPER + SHIFT + ALT + M") -- cliamp music TUI
+
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + SHIFT + S", nil, "omarchy-capture-screenshot")
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
