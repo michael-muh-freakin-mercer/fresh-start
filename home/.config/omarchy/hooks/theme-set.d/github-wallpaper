@@ -1,0 +1,18 @@
+#!/bin/bash
+# Keep the GitHub data tied to the GitHub Green theme. The interactive calendar
+# itself is drawn by the ezer.github-wallpaper shell plugin, which hides on any
+# other theme; this hook only retires the old standalone layer and refreshes
+# the clean backdrop while Github Green is active.
+set -u
+
+THEME="${1:-}"
+ACTIVE_THEME="github-green"
+PROJECT="$HOME/.local/share/github-wallpaper"
+
+# The standalone Quickshell widget was replaced by the shell plugin.
+systemctl --user stop github-wallpaper-widget.service 2>/dev/null || true
+
+if [[ $THEME == "$ACTIVE_THEME" ]]; then
+  # Let Omarchy finish its background transition before re-applying the backdrop.
+  ( sleep 3; "$PROJECT/run.sh" --apply-only ) >/dev/null 2>&1 &
+fi

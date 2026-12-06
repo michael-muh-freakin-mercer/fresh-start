@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "ezer.github-wallpaper",
+  "name": "GitHub Wallpaper",
+  "version": "1.0.0",
+  "author": "ezer",
+  "description": "Interactive GitHub contributions calendar drawn in a layer below windows, above the wallpaper",
+  "kinds": ["service"],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

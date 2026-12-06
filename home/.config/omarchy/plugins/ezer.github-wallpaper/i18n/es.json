@@ -1,0 +1,11 @@
+{
+  "header.contributions": { "one": "%1 contribución", "other": "%1 contribuciones" },
+  "header.period": "en los últimos 365 días",
+  "header.periodMonths": { "one": "en el último mes", "other": "en los últimos %1 meses" },
+  "repo.noDescription": "Sin descripción",
+  "legend.less": "Menos",
+  "legend.more": "Más",
+  "footer.updated": "actualizado %1",
+  "tooltip.contributions": { "one": "%1 contribución", "other": "%1 contribuciones" },
+  "tooltip.on": "el %1"
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh GitHub Contributions Wallpaper Data
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/github-wallpaper/run.sh

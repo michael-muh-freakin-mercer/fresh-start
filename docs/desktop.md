@@ -12,6 +12,7 @@ them into `~/.config`. (They used to be their own repo, omarchy-config.)
 |---|---|
 | `omarchy/shell.json` | Bar layout and shell settings (which widgets sit where, idle and lock timing) |
 | `omarchy/plugins/michael.*` | My own bar widgets, mostly customized copies of Omarchy's built-in ones (see below) |
+| `omarchy/plugins/ezer.github-wallpaper` | GitHub contributions calendar on frosted glass over the wallpaper (see below) |
 | `omarchy/themes/` | Custom theme: `switch-swirl-wallpaper` |
 | `omarchy/lock-designs/`, `lock-videos/`, `boot-designs/` | Lock screen and boot screen designs |
 | `omarchy/hooks/` | Scripts that run on system events (after boot, after updates, on theme change) |
@@ -36,6 +37,23 @@ The copies don't pick up Omarchy's future updates to the originals. To go
 back to a stock widget, change its id in `omarchy/shell.json` from
 `michael.<name>` to `omarchy.<name>` and run `omarchy restart shell`.
 
+## GitHub calendar on the desktop
+
+`ezer.github-wallpaper` draws my GitHub contributions over every theme's
+wallpaper. It started from [ezerfrlux/github-wallpaper-interactive](https://github.com/ezerfrlux/github-wallpaper-interactive);
+my changes are on the `glass-overlay-3-months` branch of my clone.
+
+| File | What it is |
+|---|---|
+| `github-wallpaper/widget.json` | Settings: `months` shown (3), `glass` panel, layout |
+| `hypr/github-wallpaper.lua` | Blurs the wallpaper behind the glass panel |
+| `omarchy/hooks/theme-set.d/github-wallpaper` | Theme-change hook |
+| `systemd/user/github-wallpaper.{service,timer}` | Refreshes the data every 30 min |
+
+After a fresh install: create `~/.config/github-wallpaper/.env` (`chmod 600`)
+with `GH_USERNAME=` and `GH_TOKEN=`, then run
+`systemctl --user daemon-reload && systemctl --user enable --now github-wallpaper.timer`.
+
 Third-party widgets (workspaces-jap, lock-explorer, screen-time, omaplug,
 daily) aren't stored here. They live in their own GitHub repos, and
 `bootstrap.sh` clones them.
@@ -46,6 +64,7 @@ daily) aren't stored here. They live in their own GitHub repos, and
 |---|---|---|
 | `home/.local/bin/battery-status-combined` | `~/.local/bin` | Both T480 batteries as one number (michael.power reads it) |
 | `home/.local/bin/omarchy-agent-usage-*` | `~/.local/bin` | Usage numbers for the agents ring |
+| `home/.local/share/github-wallpaper/` | `~/.local/share/github-wallpaper` | Fetches the GitHub calendar data the wallpaper plugin draws |
 | `system/etc/systemd/...` | `/etc/systemd/...` | Lid closed = suspend, then hibernate after 90 min (bootstrap asks for sudo) |
 | `seed/.config/omarchy/screen-time/history.json` | copied once | Screen-time history; copied, not linked, because the plugin rewrites it |
 
@@ -54,6 +73,7 @@ reboot, then test once with `systemctl hibernate`.
 
 ## Not in this repo, on purpose
 
+- **GitHub token** for the calendar (`~/.config/github-wallpaper/.env` is ignored).
 - **API keys** for the agents widget (`omarchy/agents/` is ignored). Re-enter them in the agents panel.
 - **Backup copies** (`*.bak`, `*.before-*`). Git history covers that.
 - **The Plymouth boot animation.** Its source is its own project (`designDen/plymouth`).
