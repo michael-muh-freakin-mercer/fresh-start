@@ -46,10 +46,23 @@ deletes files. Anything it would replace gets renamed to `*.bak-<timestamp>`.
 5. Desktop extras: clones the 5 third-party bar plugins, restores saved data
    from `seed/`, and (asking first) installs the lid/hibernate files from
    `system/` into `/etc`
-6. Sets up git and GitHub login
+6. Sets up git and GitHub login, and turns on the daily save
 7. Offers to clone all your repos, and your organizations' repos, into `~/projects/archive`
 8. Offers to install Claude Code, Hermes, and Node plus npm tools via mise
 9. Prints the steps left to do by hand
+
+## Daily save
+
+`dot-sync` runs every day at 20:00, or at the next login if the laptop was off.
+It re-links configs an app replaced, adds newly installed apps to `packages/`,
+commits, scans for secrets and pushes. If anything looks like a secret it stops
+before the push and shows a notification.
+
+- It never tracks brand-new config files by itself, because this repo is public.
+  It reminds you once; use `dot-add` for the ones you want.
+- It never removes apps from the lists. Delete the line yourself.
+- See the last runs: `journalctl --user -u dot-sync`
+- Turn it off: `systemctl --user disable --now dot-sync.timer`
 
 ## Folder layout
 
@@ -81,6 +94,7 @@ deletes files. Anything it would replace gets renamed to `*.bak-<timestamp>`.
 | `new-business "Name"` | New business folder in `~/business` from the template |
 | `clone-repos` | Clones all your GitHub repos (and your organizations') into `~/projects/archive` |
 | `dot-add ~/.config/x` | Starts tracking a config file in this repo |
+| `dot-sync` | Saves this setup to GitHub now (`--check` previews). Runs by itself every day |
 
 ## Templates
 

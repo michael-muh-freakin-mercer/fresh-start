@@ -1,0 +1,6 @@
+[Unit]
+Description=Tell me when dot-sync fails
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'notify-send -u critical -a dot-sync "Setup backup failed" "$(cat "$HOME/.local/state/dot-sync/last-error" 2>/dev/null || echo "See: journalctl --user -u dot-sync")"'

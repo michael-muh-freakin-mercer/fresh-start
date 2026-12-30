@@ -1,0 +1,8 @@
+[Unit]
+Description=Save my setup to GitHub (dot-sync)
+OnFailure=dot-sync-alert.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/dot-sync
+TimeoutStartSec=5min

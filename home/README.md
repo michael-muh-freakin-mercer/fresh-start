@@ -32,5 +32,5 @@ Some apps save a file by writing a new copy and renaming it over the old one.
 That replaces the link with a plain file, and later changes stop reaching this
 repo. If a change doesn't show up in `git status`, check with
 `ls -l ~/.config/omarchy/shell.json` (or whichever file it was). If it's no longer
-a link, copy it back here and re-run `bootstrap.sh`. The files most likely to
-do this are `omarchy/shell.json` and `~/.claude/settings.json`.
+a link, run `dot-sync`: it saves the live version here and links it again (it also
+runs every day). The files most likely to do this are `omarchy/shell.json` and `~/.claude/settings.json`.

@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# dot-sync: save this laptop's setup to GitHub. A timer runs it every day.
+#
+#   dot-sync            save now
+#   dot-sync --check    show what would be saved, change nothing
+#
+# What it does:
+#   1. Re-links tracked configs that an app replaced with a plain file
+#   2. Adds newly installed apps to packages/pacman.txt or packages/aur.txt
+#   3. Commits, scans for secrets, then pushes. A hit stops it before the push.
+# Problems pop up as a notification. New config files still need `dot-add`;
+# you get one reminder about each. History: journalctl --user -u dot-sync
+set -euo pipefail
+
+CHECK=0
+case "${1:-}" in
+  "") ;;
+  --check) CHECK=1 ;;
+  -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "Unknown option: $1 (try --help)"; exit 1 ;;
+esac
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dot-sync"
+OMARCHY_LISTS="${OMARCHY_PATH:-/usr/share/omarchy}/install"
+STALE_DAYS=3
+export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=15" GIT_TERMINAL_PROMPT=0
+mkdir -p "$STATE"
+cd "$DOTFILES"
+
+say() { printf '%s\n' "$*"; }
+fail() { # fail <what went wrong>: remember it for the alert, then stop
+  say "FAILED: $*"
+  ((CHECK)) || printf '%s\n' "$*" >"$STATE/last-error"
+  exit 1
+}
+notify() { notify-send -a dot-sync "$@" 2>/dev/null || true; }
+trap 'fail "Stopped unexpectedly at line $LINENO. See: journalctl --user -u dot-sync"' ERR
+
+exec 9>"$STATE/lock"
+flock -n 9 || { say "Already running."; exit 0; }
+((CHECK)) || rm -f "$STATE/last-error"
+
+command -v gitleaks >/dev/null || fail "gitleaks isn't installed, so secrets can't be checked. Nothing was pushed."
+[[ $(git branch --show-current) == main ]] || fail "~/dotfiles isn't on the main branch. Run: git -C ~/dotfiles switch main"
+gitdir=$(git rev-parse --absolute-git-dir)
+if [[ -e $gitdir/rebase-merge || -e $gitdir/rebase-apply || -e $gitdir/MERGE_HEAD ]]; then
+  fail "~/dotfiles has an unfinished merge or rebase."
+fi
+
+# --- 1. Re-link configs an app replaced -------------------------------------
+while IFS= read -r -d '' src; do
+  rel=${src#home/}
+  live="$HOME/$rel"
+  [[ $rel == README.md || -L $live || ! -f $live ]] && continue
+  say "Re-linking ~/$rel"
+  ((CHECK)) && continue
+  # The live file is what's in use, so it wins. Git keeps the older version.
+  cmp -s "$live" "$src" || cat "$live" >"$src"
+  ln -s "$DOTFILES/$src" "$live.dot-sync-tmp"
+  mv -T "$live.dot-sync-tmp" "$live"
+done < <(git ls-files -z home)
+
+# --- 2. New apps ------------------------------------------------------------
+names() { cat "$@" 2>/dev/null | { grep -vE '^[[:space:]]*(#|$)' || true; } | awk '{print $1}' | sort -u; }
+if command -v pacman >/dev/null && compgen -G "$OMARCHY_LISTS/*.packages" >/dev/null; then
+  known=$(names packages/{pacman,aur,ignore}.txt "$OMARCHY_LISTS"/*.packages)
+  foreign=$(pacman -Qqm || true)
+  while read -r pkg; do
+    [[ -z $pkg ]] && continue
+    list=packages/pacman.txt
+    grep -qxF -- "$pkg" <<<"$foreign" && list=packages/aur.txt
+    say "New app: $pkg -> $list"
+    ((CHECK)) || printf '%s\n' "$pkg" >>"$list"
+  done < <(comm -13 <(printf '%s\n' "$known") <(pacman -Qqe | sort -u))
+fi
+
+# --- Reminder: config files that aren't tracked yet --------------------------
+new_files=()
+while IFS= read -r -d '' f; do
+  rel=${f#"$HOME/"}
+  git check-ignore -q --no-index "home/$rel" && continue
+  plugin=$(cut -d/ -f1-4 <<<"$rel")
+  [[ -d $HOME/$plugin/.git ]] && continue
+  grep -qxF -- "$rel" "$STATE/reminded" 2>/dev/null && continue
+  new_files+=("$rel")
+done < <(cd "$HOME/.config" && find omarchy/{plugins,themes,lock-designs,boot-designs,hooks,extensions,branding} hypr systemd/user \
+  -name .git -prune -o -type f -printf "$HOME/.config/%p\0" 2>/dev/null || true)
+if ((${#new_files[@]})); then
+  say "Not tracked yet (use dot-add to save them):"
+  printf '  ~/%s\n' "${new_files[@]}"
+  if ((!CHECK)); then
+    notify "${#new_files[@]} new config file(s) aren't saved" "Run dot-add on the ones you want: ~/${new_files[0]}"
+    printf '%s\n' "${new_files[@]}" >>"$STATE/reminded"
+  fi
+fi
+
+if ((CHECK)); then
+  say "Changed files:"; git status --short
+  exit 0
+fi
+
+# --- 3. Commit, scan, push --------------------------------------------------
+# Exact values of keys stored on this laptop. Kept in memory, never written out.
+known_secrets() {
+  local files=()
+  mapfile -d '' files < <(find "$HOME/.secrets" "$HOME/.hermes/.env" "$HOME/.config/github-wallpaper/.env" \
+    "$HOME/.config/herdr-ntfy/config.env" "$HOME/.config/omaprompt/config.toml" "$HOME"/projects/*/*/.env* \
+    -maxdepth 1 -type f ! -name '*.example' -print0 2>/dev/null || true)
+  ((${#files[@]})) || return 0
+  sed -nE 's/^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*["'\'']?([^"'\''[:space:]]{20,}).*/\2/p' "${files[@]}" |
+    { grep -vE 'localhost|127\.0\.0\.1' || true; } | sort -u
+}
+scan() { # scan <label> <git args that print a diff...>: 0 = clean
+  local secrets added
+  secrets=$(known_secrets)
+  [[ -n $secrets ]] || return 0
+  added=$(git "${@:2}" | { grep -a '^+' || true; } | tr -d '\0')
+  # No pipe into grep -q here: with pipefail, its early exit would hide a match.
+  if grep -qF -f <(printf '%s\n' "$secrets") <<<"$added"; then
+    say "$1 contains a key that's stored on this laptop"
+    return 1
+  fi
+}
+
+git add -A
+if ! git diff --cached --quiet; then
+  if ! gitleaks git --staged --no-banner --redact . || ! scan "A changed file" diff --text --cached; then
+    git reset -q
+    fail "A changed file looks like it contains a secret. Nothing was committed or pushed. Run: gitleaks dir ~/dotfiles/home"
+  fi
+  mapfile -t changed < <(git diff --cached --name-only)
+  summary="${changed[0]#home/}"
+  ((${#changed[@]} > 1)) && summary+=" and $((${#changed[@]} - 1)) more"
+  git commit -q -m "Auto-save: $summary"
+  say "Saved: $summary"
+fi
+
+offline() { # can't reach GitHub: normal on a laptop, unless it goes on for days
+  local last age
+  last=$(stat -c %Y "$STATE/last-success" 2>/dev/null || stat -c %Y "$gitdir/HEAD")
+  age=$((($(date +%s) - last) / 86400))
+  ((age >= STALE_DAYS)) && fail "Couldn't reach GitHub for $age days, so your setup isn't backed up."
+  say "Can't reach GitHub right now. Will try again next time."
+  exit 0
+}
+git fetch -q origin main || offline
+
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  git rebase -q origin/main || { git rebase --abort || true; fail "GitHub has changes that clash with this laptop's. Nothing was pushed."; }
+  say "Picked up newer changes from GitHub"
+fi
+
+if [[ -n $(git rev-list origin/main..HEAD) ]]; then
+  if ! gitleaks git --no-banner --redact --log-opts=origin/main..HEAD . || ! scan "An unpushed commit" log -p --text --format= origin/main..HEAD; then
+    fail "An unpushed commit looks like it contains a secret. Nothing was pushed."
+  fi
+  git push -q origin HEAD:main || offline
+  say "Pushed to GitHub: $(git rev-parse --short HEAD)"
+else
+  say "Already up to date."
+fi
+touch "$STATE/last-success"

@@ -1,0 +1,28 @@
+# Hardware and base-system packages. dot-sync never adds these to the lists,
+# because the Omarchy installer picks the right ones for each machine.
+amd-ucode
+base
+btrfs-progs
+efibootmgr
+fprintd-clients-git
+intel-ucode
+libfprint-git
+libpulse
+limine
+linux-firmware
+meson
+mkinitcpio
+omarchy
+omarchy-keyring
+omarchy-settings
+open-fprintd
+openssh
+pipewire
+pipewire-alsa
+pipewire-pulse
+python-validity
+sddm
+snapper
+sudo
+usbutils
+xorg-xsetroot

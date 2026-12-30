@@ -1,0 +1,11 @@
+[Unit]
+Description=Push an ntfy notification when a Herdr agent needs you
+After=default.target
+
+[Service]
+ExecStart=%h/.local/bin/herdr-ntfy
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

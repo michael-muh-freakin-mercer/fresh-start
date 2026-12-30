@@ -234,6 +234,13 @@ if have gh; then
   fi
 fi
 
+# Save this setup to GitHub every day (see bin/dot-sync).
+run systemctl --user daemon-reload || true
+run systemctl --user enable --now dot-sync.timer && ok "Daily save to GitHub is on (dot-sync)"
+if [[ -f $HOME/.config/herdr-ntfy/config.env ]]; then
+  run systemctl --user enable --now herdr-ntfy.service && ok "Herdr phone alerts are on"
+fi
+
 # ---------------------------------------------------------------------------
 step "7/9 Your repos"
 if have gh && gh auth status >/dev/null 2>&1; then
