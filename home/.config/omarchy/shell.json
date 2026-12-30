@@ -106,7 +106,7 @@
   },
   "plugins": [
     {
-      "avatar": "/home/michael/Pictures/IMG_1377.JPG",
+      "avatar": "/home/m/Pictures/IMG_1377.JPG",
       "blankMs": 60000,
       "design": "my-marquee",
       "hideAuthIcons": true,

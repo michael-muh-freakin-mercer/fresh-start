@@ -26,6 +26,9 @@ o.bind("SUPER + SHIFT + P", "Power overlay", "omarchy-shell shell toggle michael
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
+-- Replace SUPER+CTRL+RETURN (was: Herdr in a terminal) with the Herdr desktop app.
+o.rebind("SUPER + CTRL + RETURN", "Herdr app", { launch = "herdr-app" })
+
 -- Debloat 2026-12-05: these apps were uninstalled.
 hl.unbind("SUPER + SHIFT + O")       -- Obsidian
 hl.unbind("SUPER + SHIFT + ALT + M") -- cliamp music TUI
@@ -38,3 +41,8 @@ hl.unbind("SUPER + SHIFT + ALT + M") -- cliamp music TUI
 -- Relay Stage 1B: bare PrtSc is viewer input; screenshots move to Shift+PrtSc.
 hl.unbind("PRINT")
 o.bind("SHIFT + PRINT", "Screenshot", "omarchy-capture-screenshot")
+
+-- >>> omaprompt >>>
+-- Added by omaprompt install.sh; uninstall.sh removes this block.
+o.bind("SUPER + ALT + P", "OmaPrompt", "omaprompt")
+-- <<< omaprompt <<<

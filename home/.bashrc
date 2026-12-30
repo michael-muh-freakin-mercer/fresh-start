@@ -24,3 +24,4 @@ if [[ -z ${BASH_EXECUTION_STRING:-} ]] && command -v fastfetch &>/dev/null; then
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
+

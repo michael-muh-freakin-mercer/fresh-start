@@ -7,8 +7,8 @@
   "show_avatar": true,
   "show_repos": true,
   "repos_count": 2,
-  "repos_source": "recent",
-  "custom_repos": [],
+  "repos_source": "custom",
+  "custom_repos": ["michael-muh-freakin-mercer/Supa-Fly", "michael-muh-freakin-mercer/cavman"],
   "include_private": true,
   "active_theme": "",
   "glass": true

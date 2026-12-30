@@ -217,7 +217,7 @@ Panel {
 
   Process {
     id: batteryProc
-    command: ["/home/michael/.local/bin/battery-status-combined"]
+    command: [Quickshell.env("HOME") + "/.local/bin/battery-status-combined"]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.updateKeyValue(text, "battery") }
   }
 

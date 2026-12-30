@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/home/michael/.claude/hooks/herdr-agent-state.sh' session",
+            "command": "bash '/home/m/.claude/hooks/herdr-agent-state.sh' session",
             "timeout": 10
           }
         ]
@@ -27,7 +27,16 @@
     "frontend-design@claude-plugins-official": true,
     "savvy-flow@claude-kit": true,
     "savvy-progress@claude-kit": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "vercel@claude-plugins-official": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "caveman@anthropic-plugin-directory": true,
+    "stripe@anthropic-plugin-directory": true,
+    "bang-motion@bang-motion": true,
+    "i-have-adhd@i-have-adhd": true,
+    "claude-code-setup@anthropic-plugin-directory": true,
+    "productivity@synced": false,
+    "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -47,13 +56,51 @@
         "source": "github",
         "repo": "google/elephant-goldfish-model"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "bang-motion": {
+      "source": {
+        "source": "github",
+        "repo": "bangtutorial/bang-motion"
+      }
+    },
+    "i-have-adhd": {
+      "source": {
+        "source": "github",
+        "repo": "ayghri/i-have-adhd"
+      }
+    },
+    "diagram-design": {
+      "source": {
+        "source": "github",
+        "repo": "cathrynlavery/diagram-design"
+      }
+    },
+    "humanizer": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/blader/humanizer.git"
+      }
     }
   },
+  "clawdFileProgressEnabled": true,
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": 700000
     },
     "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
       "effortLevel": "high"
     }
   },
@@ -67,6 +114,8 @@
   },
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
+  "idleCompaction": true,
+  "switchModelsOnFlag": true,
   "autoContinueAtUsageLimit": true,
   "agentPushNotifEnabled": true,
   "autoMode": {
