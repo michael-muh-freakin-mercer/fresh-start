@@ -13,8 +13,8 @@ them into `~/.config`. (They used to be their own repo, omarchy-config.)
 | `omarchy/shell.json` | Bar layout and shell settings (which widgets sit where, idle and lock timing) |
 | `omarchy/plugins/michael.*` | My own bar widgets, mostly customized copies of Omarchy's built-in ones (see below) |
 | `omarchy/plugins/ezer.github-wallpaper` | GitHub contributions calendar on frosted glass over the wallpaper (see below) |
-| `omarchy/themes/` | Custom theme: `switch-swirl-wallpaper` |
-| `omarchy/lock-designs/`, `lock-videos/`, `boot-designs/` | Lock screen and boot screen designs |
+| `omarchy/themes/` | Custom themes: `switch-swirl-wallpaper`, `github-green` |
+| `omarchy/lock-designs/`, `boot-designs/` | Lock screen and boot screen designs |
 | `omarchy/hooks/` | Scripts that run on system events (after boot, after updates, on theme change) |
 | `omarchy/extensions/`, `branding/`, `defaults/` | Custom menu entries, About/screensaver text, default coding agent |
 | `hypr/` | Hyprland: keybindings, window rules, look and feel |
@@ -52,11 +52,11 @@ my changes are on the `glass-overlay-3-months` branch of my clone.
 | `systemd/user/github-wallpaper.{service,timer}` | Refreshes the data every 30 min |
 
 After a fresh install: create `~/.config/github-wallpaper/.env` (`chmod 600`)
-with `GH_USERNAME=` and `GH_TOKEN=`, then run
-`systemctl --user daemon-reload && systemctl --user enable --now github-wallpaper.timer`.
+with `GH_USERNAME=` and `GH_TOKEN=`, then re-run `bootstrap.sh`. It turns the
+timer on.
 
 Third-party widgets (workspaces-jap, lock-explorer, screen-time, omaplug,
-daily, dual-battery) aren't stored here. They live in their own GitHub repos, and
+dual-battery) aren't stored here. They live in their own GitHub repos, and
 `bootstrap.sh` clones them.
 
 ## Outside ~/.config

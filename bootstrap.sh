@@ -66,8 +66,17 @@ done
 if ((${#missing[@]} == 0)); then
   ok "All packages already installed"
 elif have yay; then
-  run yay -S --needed --noconfirm "${missing[@]}"
-  ok "Installed: ${missing[*]}"
+  if run yay -S --needed --noconfirm "${missing[@]}"; then
+    ok "Installed: ${missing[*]}"
+  else
+    # One bad package shouldn't stop the whole setup: try them one by one.
+    note "Installing everything at once failed, so trying one at a time"
+    failed=()
+    for p in "${missing[@]}"; do
+      run yay -S --needed --noconfirm "$p" || failed+=("$p")
+    done
+    ((${#failed[@]} == 0)) || note "Couldn't install: ${failed[*]}"
+  fi
 else
   note "yay not found, so installing official packages only. Install yay, then re-run for: ${aur[*]}"
   run sudo pacman -S --needed --noconfirm "${official[@]}"
@@ -131,6 +140,16 @@ while IFS= read -r -d '' src; do
 done < <(find "$DOTFILES/home" \( -type f -o -type l \) -print0)
 ok "$count config file(s) in place"
 
+# One set of AI rules, shared by every agent (they look in different places).
+link "$DOTFILES/home/.config/AGENTS.md" "$HOME/.agents/AGENTS.md"
+link "$HOME/.agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+
+# A few apps only accept full paths, so those files name the old home folder.
+if [[ $HOME != /home/m ]]; then
+  note "Your home is $HOME, but these files say /home/m. Update them:"
+  grep -rlF '/home/m/' "$DOTFILES/home" | sed 's/^/      /' || true
+fi
+
 # ---------------------------------------------------------------------------
 step "5/9 Desktop extras (bar plugins, lid sleep, saved data)"
 # Third-party bar plugins live in their own repos; shell.json expects them.
@@ -144,8 +163,21 @@ clone_plugin io.github.tyrichards.workspaces-jap https://github.com/TyRichards/o
 clone_plugin io.github.sirjul1337.lock-explorer https://github.com/SirJul1337/omarchy-lock-explorer.git
 clone_plugin agx.screen-time https://github.com/ax1g/quickshell-screentime-plugin.git
 clone_plugin omaplug https://github.com/fross100/omaplug
-clone_plugin atsokolas.daily https://github.com/atsokolas/omarchy-daily-plugin.git
 clone_plugin io.github.somnius.dual-battery https://github.com/Somnius/Dual-Battery-for-Omarchy.git
+
+# Lock screen videos come with the lock-explorer plugin.
+for v in "$HOME"/.config/omarchy/plugins/io.github.sirjul1337.lock-explorer/videos/*.mp4; do
+  [[ -f $v ]] || continue
+  link "$v" "$HOME/.config/omarchy/lock-videos/$(basename "$v")"
+done
+
+# GitHub calendar: refresh every 30 min, once its token file exists.
+if [[ -f $HOME/.config/github-wallpaper/.env ]]; then
+  run systemctl --user daemon-reload || true
+  run systemctl --user enable --now github-wallpaper.timer && ok "GitHub calendar timer is on"
+else
+  note "GitHub calendar is off: create ~/.config/github-wallpaper/.env (see docs/desktop.md), then re-run"
+fi
 
 # Saved data: copied once, never linked (apps rewrite these files constantly).
 while IFS= read -r -d '' src; do
@@ -229,8 +261,10 @@ fi
 if have crush; then ok "Crush installed"; else note "Crush not found (it installs from packages/aur.txt)"; fi
 
 if have mise; then
-  if ask "Install Node (LTS) and Python with mise?"; then
-    run mise use --global node@lts python@latest
+  if ask "Install Node and the other tools in ~/.config/mise/config.toml, plus npm tools?"; then
+    run mise install
+    mapfile -t npm_tools < <(read_list "$DOTFILES/packages/npm.txt")
+    run mise exec -- npm install -g "${npm_tools[@]}"
   fi
 else
   note "mise not found. Use Omarchy menu > Install > Development, or: yay -S mise"
@@ -250,5 +284,8 @@ cat <<'EOF'
   [ ] Re-enter the agents widget's API keys in its panel (they're never in git)
   [ ] Hibernation: `omarchy hibernation setup`, reboot, test once with `systemctl hibernate`
   [ ] Hermes gateway: let Hermes re-create its own service (don't copy the old one)
+  [ ] OmaPrompt: run install.sh in its repo, then add your OpenRouter key
+  [ ] Install by hand (no package): Herdr app, Blender, Skillshare
+  [ ] Lock screen photo: copy it to ~/Pictures/IMG_1377.JPG
   [ ] Move the repos you're actively working on: unbench-project <name>
 EOF

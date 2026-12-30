@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# clone-repos: clone every repo you own on GitHub into ~/projects/archive.
-# Skips forks, the dotfiles repo itself, and anything already under ~/projects.
+# clone-repos: clone every GitHub repo you own, plus your organizations' repos,
+# into ~/projects/archive. Skips this dotfiles repo and anything already
+# cloned under ~, ~/projects/*, or ~/business.
 # Then use `unbench-project <name>` for the ones you're actively working on.
 set -euo pipefail
 
@@ -11,19 +12,43 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 
+# "owner/name" of a clone's origin, lowercase. Empty if it has none.
+origin_of() {
+  git -C "$1" remote get-url origin 2>/dev/null |
+    sed -E 's#^(git@github\.com:|https://([^@/]+@)?github\.com/)##; s#\.git$##' | tr '[:upper:]' '[:lower:]'
+}
+
+declare -A have=()
+for gitdir in "$HOME"/*/.git "$HOME"/projects/*/*/.git "$HOME"/business/*/.git "$dest"/*/.git; do
+  [[ -e $gitdir ]] || continue
+  full=$(origin_of "${gitdir%/.git}" || true)
+  [[ -n $full ]] && have[$full]=1
+done
+self=$(origin_of "$(dirname "$(readlink -f "$0")")/.." || true)
+[[ -n $self ]] && have[$self]=1
+
 mkdir -p "$dest"
-cloned=0 skipped=0
+cloned=0 skipped=0 failed=0
+mapfile -t owners < <(gh api user --jq .login; gh api user/orgs --jq '.[].login')
 
-while read -r full name; do
-  [[ -z $name ]] && continue
-  if [[ $name == dotfiles ]]; then continue; fi
-  if find "$HOME/projects" -mindepth 2 -maxdepth 2 -type d -name "$name" -print -quit 2>/dev/null | grep -q .; then
-    skipped=$((skipped + 1))
-    continue
-  fi
-  echo "Cloning $full"
-  gh repo clone "$full" "$dest/$name" -- --quiet
-  cloned=$((cloned + 1))
-done < <(gh repo list --source --limit 500 --json nameWithOwner,name --jq '.[] | "\(.nameWithOwner) \(.name)"')
+for owner in "${owners[@]}"; do
+  while read -r full name; do
+    [[ -z $name ]] && continue
+    if [[ -n ${have[${full,,}]:-} ]]; then
+      skipped=$((skipped + 1))
+      continue
+    fi
+    # Two owners can have a repo with the same name.
+    target="$dest/$name"
+    [[ -e $target ]] && target="$dest/$owner-$name"
+    echo "Cloning $full"
+    if gh repo clone "$full" "$target" -- --quiet </dev/null; then
+      cloned=$((cloned + 1))
+    else
+      echo "  Couldn't clone $full"
+      failed=$((failed + 1))
+    fi
+  done < <(gh repo list "$owner" --limit 500 --json nameWithOwner,name --jq '.[] | "\(.nameWithOwner) \(.name)"')
+done
 
-echo "Cloned $cloned, skipped $skipped already present."
+echo "Cloned $cloned, skipped $skipped already present, $failed failed."

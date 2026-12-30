@@ -9,4 +9,34 @@ jq              # reads JSON (used by clone-repos)
 foot            # terminal (config in home/.config/foot)
 socat           # used by the theme-change hook
 herdr           # agent/terminal multiplexer (Omarchy repo)
-aether          # theme maker behind switch-swirl-wallpaper (Omarchy repo)
+
+# Browsers and desktop apps
+firefox
+chromium
+claude-desktop
+visual-studio-code-bin
+moonlight-qt    # game/desktop streaming client
+mpv
+udiskie         # mounts USB drives automatically
+
+# Coding agents
+claude-code
+openai-codex
+opencode
+crush-bin       # Charm's Crush coding agent
+github-copilot-cli
+grok-cli
+kimi-code
+antigravity-cli
+oh-my-pi
+
+# Development
+ant             # Java build tool
+bun
+neovim
+python-playwright
+hyprpm          # Hyprland plugin manager
+
+# Fonts
+noto-fonts-cjk
+ttf-ia-writer

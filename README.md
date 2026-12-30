@@ -38,7 +38,7 @@ deletes files. Anything it would replace gets renamed to `*.bak-<timestamp>`.
 
 ## What bootstrap does
 
-1. Installs the packages in `packages/` (KeePassXC, gh, gitleaks, Syncthing, Crush...)
+1. Installs the packages in `packages/` (browsers, editors, coding agents, KeePassXC, gh...)
 2. Creates the folder layout below and locks down `~/.secrets` and `~/vault`
 3. Puts the helper commands on your PATH
 4. Links every config in `home/` into `~` (desktop, bar, terminal, prompt,
@@ -47,8 +47,8 @@ deletes files. Anything it would replace gets renamed to `*.bak-<timestamp>`.
    from `seed/`, and (asking first) installs the lid/hibernate files from
    `system/` into `/etc`
 6. Sets up git and GitHub login
-7. Offers to clone all your repos into `~/projects/archive`
-8. Offers to install Claude Code, Hermes, and Node/Python via mise
+7. Offers to clone all your repos, and your organizations' repos, into `~/projects/archive`
+8. Offers to install Claude Code, Hermes, and Node plus npm tools via mise
 9. Prints the steps left to do by hand
 
 ## Folder layout
@@ -79,7 +79,7 @@ deletes files. Anything it would replace gets renamed to `*.bak-<timestamp>`.
 | `bench-project name` | Moves a project to `archive`, but only once everything is committed and pushed |
 | `unbench-project name` | Moves it back to `active` |
 | `new-business "Name"` | New business folder in `~/business` from the template |
-| `clone-repos` | Clones all your GitHub repos into `~/projects/archive` |
+| `clone-repos` | Clones all your GitHub repos (and your organizations') into `~/projects/archive` |
 | `dot-add ~/.config/x` | Starts tracking a config file in this repo |
 
 ## Templates

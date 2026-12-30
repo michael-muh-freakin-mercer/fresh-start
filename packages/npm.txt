@@ -1,0 +1,4 @@
+# Global npm tools, installed with mise's Node. One per line.
+vercel
+@stripe/cli
+pnpm
