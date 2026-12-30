@@ -32,6 +32,7 @@ them into `~/.config`. (They used to be their own repo, omarchy-config.)
 | `michael.indicators` | Omarchy indicators | Stay-awake (coffee cup) icon in the accent color |
 | `michael.lock` | Omarchy lock | Custom lock screen with separate password and fingerprint flows |
 | `michael.power-menu` | (new) | See-through suspend / shut down / restart overlay |
+| `michael.omaprompt` | (new) | Magic wand icon that runs the `omaprompt` command. The command itself is a separate project (`~/projects/oma/omaprompt`); run its `install.sh` to get it |
 
 The copies don't pick up Omarchy's future updates to the originals. To go
 back to a stock widget, change its id in `omarchy/shell.json` from
@@ -55,7 +56,7 @@ with `GH_USERNAME=` and `GH_TOKEN=`, then run
 `systemctl --user daemon-reload && systemctl --user enable --now github-wallpaper.timer`.
 
 Third-party widgets (workspaces-jap, lock-explorer, screen-time, omaplug,
-daily) aren't stored here. They live in their own GitHub repos, and
+daily, dual-battery) aren't stored here. They live in their own GitHub repos, and
 `bootstrap.sh` clones them.
 
 ## Outside ~/.config

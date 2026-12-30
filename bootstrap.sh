@@ -145,6 +145,7 @@ clone_plugin io.github.sirjul1337.lock-explorer https://github.com/SirJul1337/om
 clone_plugin agx.screen-time https://github.com/ax1g/quickshell-screentime-plugin.git
 clone_plugin omaplug https://github.com/fross100/omaplug
 clone_plugin atsokolas.daily https://github.com/atsokolas/omarchy-daily-plugin.git
+clone_plugin io.github.somnius.dual-battery https://github.com/Somnius/Dual-Battery-for-Omarchy.git
 
 # Saved data: copied once, never linked (apps rewrite these files constantly).
 while IFS= read -r -d '' src; do

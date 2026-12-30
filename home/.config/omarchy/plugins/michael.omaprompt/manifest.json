@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "michael.omaprompt",
+  "name": "OmaPrompt",
+  "version": "0.1.0",
+  "author": "michael",
+  "description": "Turn an idea into a one-shot prompt for an AI coding agent",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "OmaPrompt",
+    "description": "Click to write a coding-agent prompt from an idea",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
