@@ -1,4 +1,6 @@
 {
+  "bar.show": "Mostrar el calendario de GitHub",
+  "bar.hide": "Ocultar el calendario de GitHub",
   "header.contributions": { "one": "%1 contribución", "other": "%1 contribuciones" },
   "header.period": "en los últimos 365 días",
   "header.periodMonths": { "one": "en el último mes", "other": "en los últimos %1 meses" },

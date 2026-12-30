@@ -40,6 +40,54 @@ Item {
 
   property string lastUpdated: ""
 
+  // Collapsed means tucked into the bar icon. progress drives the animation:
+  // 0 is the calendar at rest on the desktop, 1 is gone into the icon.
+  readonly property string statePath: home + "/.local/state/github-wallpaper.json"
+  property bool collapsed: false
+  property real progress: 0
+  readonly property bool moving: progress > 0 && progress < 1
+
+  // Screen name -> centre of that screen's bar icon, reported by BarWidget.qml.
+  property var targets: ({})
+  signal targetsRequested()
+
+  function setTarget(screenName, x, y) {
+    var next = Object.assign({}, targets);
+    next[screenName] = Qt.point(x, y);
+    targets = next;
+  }
+
+  function toggle() {
+    targetsRequested();
+    collapsed = !collapsed;
+    stateView.setText(JSON.stringify({ collapsed: collapsed }) + "\n");
+    // Starts from wherever it is, so a second click mid-way turns it around.
+    slide.to = collapsed ? 1 : 0;
+    slide.restart();
+  }
+
+  NumberAnimation {
+    id: slide
+    target: root
+    property: "progress"
+    duration: Style.duration(root.collapsed ? 520 : 440)
+    easing.type: Easing.InOutSine
+  }
+
+  // Remembers the choice across restarts, without replaying the animation.
+  FileView {
+    id: stateView
+    path: root.statePath
+    blockLoading: true
+    printErrors: false
+  }
+
+  // omarchy-shell github-wallpaper toggle
+  IpcHandler {
+    target: "github-wallpaper"
+    function toggle(): void { root.toggle() }
+  }
+
   function parseObject(text) {
     try {
       var value = JSON.parse(text || "{}");
@@ -126,7 +174,12 @@ Item {
   }
 
   onActiveChanged: if (active) refreshDelay.restart()
-  Component.onCompleted: if (active) refreshDelay.start()
+  Component.onCompleted: {
+    var saved = parseObject(stateView.text());
+    collapsed = !!saved && saved.collapsed === true;
+    progress = collapsed ? 1 : 0;
+    if (active) refreshDelay.start();
+  }
 
   Process {
     id: refreshProcess
@@ -172,27 +225,60 @@ Item {
       WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-      Wallpaper {
-        id: content
+      // Hidden here rather than by the warp itself, so the two swap places in
+      // the same frame. Otherwise the calendar blinks as it lands.
+      Item {
         anchors.fill: parent
-        calendar: root.calendar
-        settings: root.settings
+        opacity: root.moving ? 0 : 1
+
+        Wallpaper {
+          id: content
+          anchors.fill: parent
+          calendar: root.calendar
+          settings: root.settings
+          visible: root.progress < 1
+          footerHost: footerLayer
+        }
+      }
+
+      Item {
+        id: footerLayer
+        anchors.fill: parent
+        opacity: 1 - root.progress
+      }
+
+      // Only exists while moving, so it costs nothing the rest of the time.
+      Loader {
+        anchors.fill: parent
+        active: root.moving
+        sourceComponent: Genie {
+          readonly property var target: root.targets[panel.modelData.name] || Qt.point(panel.width / 2, 0)
+          source: content
+          sheet: content.panelRect
+          targetX: target.x
+          targetY: target.y
+          progress: root.progress
+        }
       }
 
       // Only the grid and repo cards accept pointer input. Everywhere else
-      // the desktop behaves as if the layer were not there at all.
+      // the desktop behaves as if the layer were not there at all, and so does
+      // the whole screen once the calendar is tucked away.
+      readonly property bool interactive: root.progress === 0
+      onInteractiveChanged: if (!interactive) content.hovered = -1
+
       mask: Region {
         Region {
           x: Math.round(content.gridX || 0)
           y: Math.round(content.gridY || 0)
-          width: Math.round(content.gridW || 0)
-          height: Math.round(content.gridH || 0)
+          width: panel.interactive ? Math.round(content.gridW || 0) : 0
+          height: panel.interactive ? Math.round(content.gridH || 0) : 0
         }
         Region {
           x: Math.round(content.reposX || 0)
           y: Math.round(content.reposY || 0)
-          width: Math.round(content.reposW || 0)
-          height: Math.round(content.reposH || 0)
+          width: panel.interactive ? Math.round(content.reposW || 0) : 0
+          height: panel.interactive ? Math.round(content.reposH || 0) : 0
         }
       }
     }

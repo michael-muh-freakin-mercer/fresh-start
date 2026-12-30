@@ -13,6 +13,13 @@ Item {
   property var calendar: ({})
   property var settings: ({})
   property int hovered: -1
+  // Where the footer is drawn. It sits outside the glass panel, so the service
+  // moves it out of the part that gets warped into the bar.
+  property Item footerHost: root
+
+  // The glass panel's bounds, with a margin so its edges stay smooth in motion.
+  readonly property rect panelRect: Qt.rect((geo.panelX || 0) - 2, (geo.panelY || 0) - 2,
+                                            (geo.panelW || 0) + 4, (geo.panelH || 0) + 4)
 
   Commons.Translations {
     id: strings
@@ -702,6 +709,7 @@ Item {
 
   // ---------------------------------------------------------------- footer
   Text {
+    parent: root.footerHost
     x: root.width - implicitWidth - 56 * root.s
     y: root.height - implicitHeight - 30 * root.s
     textFormat: Text.PlainText

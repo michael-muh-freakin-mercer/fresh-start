@@ -5,8 +5,16 @@
   "version": "1.0.0",
   "author": "ezer",
   "description": "Interactive GitHub contributions calendar drawn in a layer below windows, above the wallpaper",
-  "kinds": ["service"],
+  "kinds": ["service", "bar-widget"],
   "entryPoints": {
-    "service": "Service.qml"
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "GitHub Wallpaper",
+    "description": "Shows or tucks away the GitHub calendar on the desktop",
+    "category": "Desktop",
+    "allowMultiple": false,
+    "defaultSection": "right"
   }
 }
