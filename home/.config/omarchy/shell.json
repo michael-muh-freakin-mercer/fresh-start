@@ -1,14 +1,17 @@
 {
   "bar": {
+    "background": "none",
     "layout": {
       "center": [
         {
-          "id": "omarchy.clock",
-          "format": "dddd HH:mm",
+          "format": "dddd h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
           "verticalFormat": "h\n—\nmm\nAP"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "io.github.tyrichards.workspaces-jap"
@@ -17,6 +20,19 @@
       "right": [
         {
           "id": "omarchy.tray"
+        },
+        {
+          "id": "ezer.github-wallpaper"
+        },
+        {
+          "id": "michael.omaprompt"
+        },
+        {
+          "id": "io.github.somnius.dual-battery",
+          "showPercentage": false
+        },
+        {
+          "id": "omarchy.mv7plus"
         },
         {
           "id": "michael.network"
@@ -30,9 +46,6 @@
         },
         {
           "id": "omarchy.system-update"
-        },
-        {
-          "id": "michael.power"
         },
         {
           "id": "michael.agents",
@@ -52,41 +65,11 @@
           }
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
       "tray": [
-        {
-          "id": "omarchy.elsewhen",
-          "cities": [
-            {
-              "name": "Chicago",
-              "zone": "America/Chicago"
-            },
-            {
-              "name": "Sao Paulo",
-              "zone": "America/Sao_Paulo"
-            },
-            {
-              "name": "London",
-              "zone": "Europe/London"
-            },
-            {
-              "name": "Dubai",
-              "zone": "Asia/Dubai"
-            },
-            {
-              "name": "Tokyo",
-              "zone": "Asia/Tokyo"
-            }
-          ]
-        },
         {
           "id": "lock-explorer",
           "source": "~/.config/omarchy/plugins/io.github.sirjul1337.lock-explorer/BarWidget.qml",
           "type": "qml"
-        },
-        {
-          "id": "atsokolas.daily"
         },
         {
           "heroColor": "#e76fc9",
@@ -98,12 +81,25 @@
         }
       ]
     },
-    "position": "top",
-    "transparent": true
+    "position": "top"
   },
   "disabledPlugins": [
-    "omarchy.lock"
+    "omarchy.lock",
+    "omarchy.battery"
   ],
+  "dock": {
+    "pinned": [
+      "omarchy-agent-crush",
+      "com.anthropic.Claude",
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "Game Vibes",
+      "cliamp",
+      "omarchy-agent"
+    ],
+    "visibility": "hidden"
+  },
   "idle": {
     "lock": 300,
     "screensaver": 150
@@ -118,18 +114,11 @@
       "hideLayoutBadge": true,
       "hidePasswordToggle": true,
       "id": "io.github.sirjul1337.lock-explorer",
-      "language": "ko",
       "openAs": "panel",
       "ownerMessage": "Fuck you if you the police!",
       "tourSeen": true,
       "unlock": "fade",
       "unlockMs": 800
-    },
-    {
-      "id": "michael.power-menu"
-    },
-    {
-      "id": "ezer.github-wallpaper"
     }
   ],
   "version": 1
