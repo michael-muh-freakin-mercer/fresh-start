@@ -19,3 +19,6 @@ secrets/
 *.bak
 *.bak.*
 *.before-*
+
+# Python leftovers
+__pycache__/

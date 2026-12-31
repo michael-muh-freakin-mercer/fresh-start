@@ -4,9 +4,10 @@
     "layout": {
       "center": [
         {
-          "id": "omarchy.clock",
+          "fontSize": "18",
           "format": "h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "michael.clock",
           "verticalFormat": "h\n—\nmm\nAP"
         }
       ],
@@ -98,7 +99,7 @@
       "cliamp",
       "omarchy-agent"
     ],
-    "visibility": "hidden"
+    "visibility": "off"
   },
   "idle": {
     "lock": 300,

@@ -1,0 +1,14 @@
+{
+  "URLBlocklist": [
+    "*"
+  ],
+  "URLAllowlist": [
+    "http://127.0.0.1:47800",
+    "https://learn.pimsleur.com",
+    "https://login.pimsleur.com",
+    "https://www.youtube-nocookie.com/embed/"
+  ],
+  "IncognitoModeAvailability": 1,
+  "DeveloperToolsAvailability": 2,
+  "BrowserSignin": 0
+}

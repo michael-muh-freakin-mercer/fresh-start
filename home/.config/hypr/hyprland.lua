@@ -45,3 +45,6 @@ end)
 
 -- GitHub contributions calendar layer rules.
 require("hypr.github-wallpaper")
+
+-- Thai mode's lock. Keep last, so it wins while a session is running.
+require("hypr.thai-mode")

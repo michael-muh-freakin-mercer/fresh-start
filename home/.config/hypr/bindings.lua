@@ -46,3 +46,6 @@ o.bind("SHIFT + PRINT", "Screenshot", "omarchy-capture-screenshot")
 -- Added by omaprompt install.sh; uninstall.sh removes this block.
 o.bind("SUPER + ALT + P", "OmaPrompt", "omaprompt")
 -- <<< omaprompt <<<
+
+-- Thai mode: the same key starts and ends it (see thai-mode.lua).
+o.bind("SUPER + ALT + T", "Thai mode", os.getenv("HOME") .. "/.local/bin/thai-mode toggle", { submap_universal = true })

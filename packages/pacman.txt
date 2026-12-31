@@ -40,3 +40,4 @@ hyprpm          # Hyprland plugin manager
 # Fonts
 noto-fonts-cjk
 ttf-ia-writer
+anki

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Thai mode: switch the desktop into a locked Thai study room and back.
+
+  thai-mode toggle              start or end (Super+Alt+T)
+  thai-mode enter [--for SECS]  start, and end by itself after SECS
+  thai-mode leave [--force]     end; --force doesn't wait for a stuck switch
+  thai-mode show WINDOW         go to home, study or anki during a session
+  thai-mode status [--json]     show whether it's on
+  thai-mode recover             put the desktop back after a crash or restart
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.home() / ".config/thai-mode"))
+from lib import session, windows
+
+
+def run(cmd: list[str]) -> str:
+    done = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=True)
+    return done.stdout
+
+
+def prepare_environment() -> None:
+    """A text console or timer lacks what the desktop session has set."""
+    os.environ.setdefault("OMARCHY_PATH", "/usr/share/omarchy")
+    os.environ.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    os.environ["PATH"] = f"/usr/share/omarchy/bin:{Path.home()}/.local/bin:" + os.environ.get("PATH", "/usr/bin")
+    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        found = sorted(Path(os.environ["XDG_RUNTIME_DIR"], "hypr").glob("*/"), key=lambda p: p.stat().st_mtime)
+        if found:
+            os.environ["HYPRLAND_INSTANCE_SIGNATURE"] = found[-1].name
+
+
+def run_later(args: list[str]) -> None:
+    """Run thai-mode on its own, so ending a session can stop the server too."""
+    subprocess.Popen([
+        "systemd-run", "--user", "--quiet", "--collect", "--property=KillMode=process",
+        session.COMMAND, *args,
+    ])
+
+
+def serve() -> None:
+    from lib import server
+    from lib.progress import Progress
+
+    home = server.make_server(
+        server.PORT, Path.home() / ".config/thai-mode", Progress(windows.DATA / "progress.json"), run_later
+    )
+    server.tell_systemd_ready()
+    home.serve_forever()
+
+
+def open_anki() -> None:
+    base = windows.DATA / "anki"
+    try:
+        from lib import cards
+        from lib.progress import Progress
+
+        ending = Progress(windows.DATA / "progress.json").ending
+        cards.prepare(base, Path.home() / ".config/thai-mode/content/phrases.json", ending)
+    except Exception as error:  # Your existing cards still matter if this fails.
+        print(f"Couldn't update the phrases in Anki: {error}", file=sys.stderr)
+    if not session.is_active():
+        return  # You left while this was getting ready.
+    os.execvp("anki", ["anki", "-b", str(base), "-p", "Thai"])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("toggle")
+    sub.add_parser("enter").add_argument("--for", dest="seconds", type=int)
+    sub.add_parser("leave").add_argument("--force", action="store_true")
+    sub.add_parser("status").add_argument("--json", action="store_true")
+    sub.add_parser("recover")
+    sub.add_parser("serve", help="run the home screen (started by enter)")
+    sub.add_parser("anki", help="open Anki with the phrases (used by show)")
+    sub.add_parser("show").add_argument("window", choices=sorted(windows.WINDOWS))
+    args = parser.parse_args()
+    prepare_environment()
+
+    failed: list[str] = []
+    if args.action == "toggle":
+        failed = session.toggle(run)
+    elif args.action == "enter":
+        session.enter(run, args.seconds)
+    elif args.action == "leave":
+        failed = session.leave(run, patience=3 if args.force else 60)
+    elif args.action == "recover":
+        session.recover(run)
+    elif args.action == "serve":
+        serve()
+    elif args.action == "anki":
+        open_anki()
+    elif args.action == "show":
+        if not session.is_active():
+            print("Thai mode is off", file=sys.stderr)
+            return 1
+        windows.show(run, args.window)
+    elif args.json:
+        print(json.dumps({"active": session.is_active()} | session.snapshot(run), sort_keys=True))
+    else:
+        print("Thai mode is on" if session.is_active() else "Normal mode")
+    if failed:
+        print("Couldn't restore: " + ", ".join(failed) + ". Try: thai-mode recover", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

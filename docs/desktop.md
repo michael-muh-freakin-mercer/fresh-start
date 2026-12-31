@@ -18,6 +18,7 @@ them into `~/.config`. (They used to be their own repo, omarchy-config.)
 | `omarchy/hooks/` | Scripts that run on system events (after boot, after updates, on theme change) |
 | `omarchy/extensions/`, `branding/`, `defaults/` | Custom menu entries, About/screensaver text, default coding agent |
 | `hypr/` | Hyprland: keybindings, window rules, look and feel |
+| `thai-mode/` | Thai mode: home screen, letters, phrases and tests (see below) |
 | `foot/`, `starship.toml` | Terminal and shell prompt |
 | `herdr/`, `mise/` | Agent runner and tool-version config |
 | `AGENTS.md` | Ground rules for AI assistants editing this setup |
@@ -88,3 +89,32 @@ reboot, then test once with `systemctl hibernate`.
 | A plugin in `omarchy/plugins/` | `omarchy restart shell` |
 | `hypr/` | Reloads on save; check with `hyprctl configerrors` |
 | Terminal config | `omarchy restart terminal` |
+
+## Thai mode
+
+**Super+Alt+T** turns the desktop into a light, locked Thai study room. The
+same keys turn it back.
+
+| Key | What it does during a session |
+|---|---|
+| Super+1 / 2 / 3 | Home screen / Pimsleur / Anki |
+| Super+Space | Switch between English and Thai typing |
+| Super+Ctrl+L | Lock the screen |
+
+| File | What it is |
+|---|---|
+| `~/.local/bin/thai-mode` | The command (`thai-mode --help`) |
+| `thai-mode/lib/` | Switching, study windows, study record, home screen server, Anki cards |
+| `thai-mode/content/` | Phrases, letters, typing words, video playlists |
+| `hypr/thai-mode.lua` | The lock. Does nothing unless a session is running |
+| `system/etc/chromium/policies/managed/thai-mode.json` | The sites Chromium may open, in and out of Thai mode |
+
+The study record, Anki cards and Pimsleur login are in
+`~/.local/share/thai-mode` and are **not** saved to GitHub.
+
+- **Stuck?** Restart, or press Ctrl+Alt+F3, log in, and run `thai-mode leave --force`.
+- **Allow another site:** add it to `URLAllowlist` in the policy file, copy that to `/etc` with sudo, and restart Chromium.
+- **Fix a phrase:** edit `thai-mode/content/phrases.json`. Anki picks it up the next time it opens in Thai mode.
+- **Picked the wrong ครับ/ค่ะ?** Open Use it and click "Change ครับ / ค่ะ".
+- **Test it:** `python3 -m unittest discover -s ~/.config/thai-mode/tests`
+- **Remove it:** delete the last block of `hypr/hyprland.lua` and of `hypr/bindings.lua`, then `sudo rm /etc/chromium/policies/managed/thai-mode.json`.
