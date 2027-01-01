@@ -49,3 +49,7 @@ o.bind("SUPER + ALT + P", "OmaPrompt", "omaprompt")
 
 -- Thai mode: the same key starts and ends it (see thai-mode.lua).
 o.bind("SUPER + ALT + T", "Thai mode", os.getenv("HOME") .. "/.local/bin/thai-mode toggle", { submap_universal = true })
+
+-- Sticky notes: write one on this workspace, or tuck them all away and back.
+o.bind("SUPER + ALT + N", "New sticky note", "omarchy-shell michael.sticky-notes write")
+o.bind("SUPER + SHIFT + ALT + N", "Hide or show sticky notes", "omarchy-shell michael.sticky-notes toggle")

@@ -120,6 +120,9 @@
       "tourSeen": true,
       "unlock": "fade",
       "unlockMs": 800
+    },
+    {
+      "id": "michael.sticky-notes"
     }
   ],
   "version": 1

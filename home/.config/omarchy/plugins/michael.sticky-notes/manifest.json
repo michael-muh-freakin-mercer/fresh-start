@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "michael.sticky-notes",
+  "name": "Sticky Notes",
+  "version": "1.0.0",
+  "author": "michael",
+  "description": "Handwritten sticky notes that belong to a workspace and last until you log out",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Service.qml" }
+}

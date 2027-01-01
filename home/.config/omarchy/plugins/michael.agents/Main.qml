@@ -164,7 +164,11 @@ Item {
       for (var j = 0; j < agentIds.length; j++) stockCmd.push(String(agentIds[j]))
     }
 
-    var script = stockCmd.map(function(a) { return "'" + String(a).replace(/'/g, "'\\''") + "'" }).join(" ") + " &\n"
+    // Omarchy ships its own openrouter, hermes and opencode collectors. They
+    // write the same record files as the ~/.local/bin ones below but finish
+    // later, blanking the real numbers, so skip any agent we collect ourselves.
+    var script = "own=()\nfor a in openrouter crush hermes opencode; do if [ -x \"$HOME/.local/bin/omarchy-agent-usage-$a\" ]; then own+=(--except \"$a\"); fi; done\n"
+    script += stockCmd.map(function(a) { return "'" + String(a).replace(/'/g, "'\\''") + "'" }).join(" ") + " \"${own[@]}\" &\n"
     if (!excluded["openrouter"] && (!filterById || wanted["openrouter"])) {
       script += "if [ -x \"$HOME/.local/bin/omarchy-agent-usage-openrouter\" ]; then \"$HOME/.local/bin/omarchy-agent-usage-openrouter\" " + flags.join(" ") + " >/dev/null 2>&1 || true; fi\n"
     }
